@@ -3,3 +3,5 @@
 |   Date   |   What   |   Hours   |
 | -------- | -------- | --------- |
 | 11/17 | Set up repo, got some initial work done | 1.5 |
+| 11/30 | Wrote initial design doc (goals, features, ERD, system design, UX sketches, daily goals) | 1.5 |
+| 12/1 | Scaffolded Next.js + TypeScript app, created Supabase project, got TMDB and OpenAI API keys, added env vars and health checks, deployed to Vercel | 2.5 |
