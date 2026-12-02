@@ -6,9 +6,6 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-10 px-6 py-24">
       <header className="flex flex-col gap-3">
-        <p className="text-sm font-medium uppercase tracking-widest text-zinc-500">
-          🎬 MoviePicker
-        </p>
         <h1 className="text-4xl font-semibold tracking-tight">
           What should I watch tonight?
         </h1>
