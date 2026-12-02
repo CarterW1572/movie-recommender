@@ -306,30 +306,27 @@ flowchart LR
 
 ---
 
-## Daily Goals (Nov 30 – Dec 17, no Sundays)
+## Daily Goals (Nov 30 – Dec 10, no Sundays)
 
-Target: about 2–2.5 hours per day, for 30–40 hours total.
+*Revised 12/2: the deadline moved from Dec 17 to Dec 10, so the remaining work is packed into fewer, longer days.*
+
+Target: about 3–3.5 hours per day, for 30+ hours total.
 
 | Date | Goal |
 | --- | --- |
-| Mon 11/30 | Write this initial design doc. |
-| Tue 12/1 | Create Next.js + TypeScript app, Supabase project and Vercel deployment ("hello world" live). Get TMDB and OpenAI API keys into env vars. |
-| Wed 12/2 | Create database schema (migrations) and row-level security policies. Sign up / log in / log out working. |
-| Thu 12/3 | TMDB sync script: genres, streaming services, popular movies and their US watch providers → Postgres. |
-| Fri 12/4 | Profile/onboarding: choose streaming services and region. Movie search (TMDB) and star rating UI with an onboarding "rate a few movies" step. |
-| Sat 12/5 | Embeddings: enable pgvector, generate OpenAI embeddings for cached movies, add HNSW index, calculate a user's taste vector. |
+| Mon 11/30 | Write this initial design doc. ✅ |
+| Tue 12/1 | Create Next.js + TypeScript app, Supabase project and Vercel deployment ("hello world" live). Get TMDB and OpenAI API keys into env vars. ✅ |
+| Wed 12/2 | Create database schema (migrations) and row-level security policies. Sign up / log in / log out working. ✅ TMDB sync script: genres, streaming services, popular movies and their US watch providers → Postgres. |
+| Thu 12/3 | Profile/onboarding: choose streaming services and region. Movie search (TMDB) and star rating UI with an onboarding "rate a few movies" step. |
+| Fri 12/4 | Embeddings: enable pgvector, generate OpenAI embeddings for cached movies, add HNSW index, calculate a user's taste vector. Candidate scoring SQL function: service + filter + exclusion logic, then combine rules-based, embedding-similarity and similar-users scores. |
+| Sat 12/5 | OpenAI pick: prompt, structured JSON output, validation, save requests and recommendations to history. "Pick for me" page, results cards with "why", advanced search panel. |
 | *Sun 12/6* | *Off* |
-| Mon 12/7 | Candidate scoring SQL function: service + filter + exclusion logic, then combine rules-based, embedding-similarity and similar-users scores. |
-| Tue 12/8 | OpenAI pick: prompt, structured JSON output, validation. Save requests and recommendations to history. |
-| Wed 12/9 | "Pick for me" page, results cards with "why", advanced search panel. |
-| Thu 12/10 | Watchlist, "not interested" / "seen it", recommendation history page. |
-| Fri 12/11 | Group mode: create groups, add members by username, add guests with liked movies. |
-| Sat 12/12 | Group mode: combined candidate query, group LLM prompt and group results UI. |
-| *Sun 12/13* | *Off* |
-| Mon 12/14 | Schedule nightly TMDB sync with Vercel Cron. UI polish, loading and error states, mobile layout. |
-| Tue 12/15 | Have friends test it. Fix bugs, tune scoring weights and prompt. |
-| Wed 12/16 | Final deploy, README with screenshots and setup steps, update log. |
-| Thu 12/17 | Buffer for anything left, then submit. |
+| Mon 12/7 | Watchlist, "not interested" / "seen it", recommendation history page. Schedule nightly TMDB sync with Vercel Cron. |
+| Tue 12/8 | Group mode: create groups, add members by username, add guests with liked movies, combined candidate query, group LLM prompt and group results UI. |
+| Wed 12/9 | UI polish, loading and error states, mobile layout. Have friends test it; fix bugs, tune scoring weights and prompt. |
+| Thu 12/10 | Final deploy, README with screenshots and setup steps, update log, then submit. |
+
+**If a day runs over:** the first things to simplify are group mode (drop guests, or support only "anyone in the group has the service") and the similar-users scoring factor (keep its weight at 0 until there are enough users). Both can be cut without breaking the core "Pick for me" flow.
 
 ## Open Questions / Risks
 - **TMDB availability data** is per region and can be out of date. Start with US only and show "data from JustWatch".
