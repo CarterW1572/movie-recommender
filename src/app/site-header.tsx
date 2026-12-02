@@ -40,6 +40,9 @@ async function UserMenu() {
 
   return (
     <div className="flex items-center gap-4 text-sm">
+      <Link href="/rate" className="hover:underline">
+        Rate movies
+      </Link>
       <Link href="/me" className="hover:underline">
         {user.username}
       </Link>

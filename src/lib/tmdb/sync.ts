@@ -147,20 +147,8 @@ export async function syncCatalog(options: SyncOptions = {}): Promise<SyncResult
   for (const m of details) {
     if (!m || m.adult || m.softcore) continue;
 
-    movieRows.push({
-      id: m.id,
-      title: m.title,
-      overview: m.overview || null,
-      release_date: m.release_date || null,
-      runtime: m.runtime && m.runtime > 0 ? m.runtime : null,
-      certification: usCertification(m),
-      poster_path: m.poster_path,
-      vote_average: m.vote_average ?? null,
-      popularity: m.popularity ?? null,
-      synced_at: runStartedAt,
-    });
-
-    for (const g of m.genres) genreRows.push({ movie_id: m.id, genre_id: g.id });
+    movieRows.push(toMovieRow(m, runStartedAt));
+    genreRows.push(...toMovieGenreRows(m));
 
     const serviceIds = new Set<number>();
     for (const p of m["watch/providers"]?.results[REGION]?.flatrate ?? []) {
@@ -209,6 +197,26 @@ export async function syncCatalog(options: SyncOptions = {}): Promise<SyncResult
     failedMovies,
     seconds: Math.round((Date.now() - started) / 1000),
   };
+}
+
+/** A `movies` row from TMDB details (fetched with append_to_response=release_dates). */
+export function toMovieRow(m: TmdbMovieDetails, syncedAt: string) {
+  return {
+    id: m.id,
+    title: m.title,
+    overview: m.overview || null,
+    release_date: m.release_date || null,
+    runtime: m.runtime && m.runtime > 0 ? m.runtime : null,
+    certification: usCertification(m),
+    poster_path: m.poster_path,
+    vote_average: m.vote_average ?? null,
+    popularity: m.popularity ?? null,
+    synced_at: syncedAt,
+  };
+}
+
+export function toMovieGenreRows(m: TmdbMovieDetails) {
+  return m.genres.map((g) => ({ movie_id: m.id, genre_id: g.id }));
 }
 
 /** US age rating, preferring the theatrical release, then digital, then any. */

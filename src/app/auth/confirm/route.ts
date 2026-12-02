@@ -20,13 +20,13 @@ export async function GET(request: NextRequest) {
 
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) redirect("/");
+    if (!error) redirect("/onboarding");
   } else if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({
       type,
       token_hash: tokenHash,
     });
-    if (!error) redirect("/");
+    if (!error) redirect("/onboarding");
   }
 
   redirect("/login?error=confirm");

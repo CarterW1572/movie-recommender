@@ -58,7 +58,7 @@ export async function signUp(
   }
 
   // With email confirmation off, the user is logged in right away.
-  if (data.session) redirect("/");
+  if (data.session) redirect("/onboarding");
 
   return {
     ...keep,
@@ -74,7 +74,7 @@ export async function logIn(
   const password = String(formData.get("password") ?? "");
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     if (/email not confirmed/i.test(error.message)) {
@@ -83,7 +83,12 @@ export async function logIn(
     return { email, error: "Wrong email or password." };
   }
 
-  redirect("/");
+  // Users who never picked their services haven't finished onboarding.
+  const { count } = await supabase
+    .from("user_services")
+    .select("service_id", { count: "exact", head: true })
+    .eq("user_id", data.user.id);
+  redirect(count ? "/" : "/onboarding");
 }
 
 export async function logOut() {
