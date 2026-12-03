@@ -3,11 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TryAgainForm } from "@/components/pick-form";
-import { Poster } from "@/components/poster";
+import { MovieCard } from "@/components/movie-card";
 import { requireUser } from "@/lib/auth";
-import { formatRuntime } from "@/lib/format";
-import { getPickRequest, type PickedMovie } from "@/lib/history";
-import type { PickFilters } from "@/lib/pick";
+import { describeRequest } from "@/lib/format";
+import { getPickRequest } from "@/lib/history";
 
 export const metadata: Metadata = { title: "Your picks · MoviePicker" };
 
@@ -32,12 +31,12 @@ async function Picks({ params }: { params: PageProps<"/picks/[id]">["params"] })
     <>
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Your picks</h1>
-        {asked && <p className="text-sm text-zinc-500">{asked}</p>}
+        {asked && <p className="text-sm text-zinc-500">You asked for: {asked}</p>}
       </header>
 
       <ol className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
         {request.picks.map((movie) => (
-          <PickCard key={movie.id} movie={movie} />
+          <MovieCard key={movie.id} movie={movie} why={movie.why} />
         ))}
       </ol>
 
@@ -53,57 +52,4 @@ async function Picks({ params }: { params: PageProps<"/picks/[id]">["params"] })
       </div>
     </>
   );
-}
-
-function PickCard({ movie }: { movie: PickedMovie }) {
-  const details = [
-    movie.runtime && formatRuntime(movie.runtime),
-    movie.certification,
-    movie.genres.slice(0, 3).join(", "),
-  ].filter(Boolean);
-
-  return (
-    <li className="flex gap-4 py-6 first:pt-0">
-      <div className="w-24 shrink-0 sm:w-32">
-        <Poster path={movie.posterPath} title={movie.title} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-2">
-        <h2 className="text-lg font-semibold leading-tight">
-          {movie.title}
-          {movie.year && <span className="font-normal text-zinc-500"> ({movie.year})</span>}
-        </h2>
-        {details.length > 0 && <p className="text-sm text-zinc-500">{details.join(" · ")}</p>}
-        {movie.services.length > 0 && (
-          <p className="text-sm">📺 On {movie.services.join(", ")}</p>
-        )}
-        <p className="text-zinc-700 dark:text-zinc-300">
-          <span className="font-medium">Why: </span>
-          {movie.why}
-        </p>
-        <a
-          href={`https://www.themoviedb.org/movie/${movie.id}/watch?locale=US`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-1 self-start rounded-md border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
-        >
-          ▶ Where to watch
-        </a>
-      </div>
-    </li>
-  );
-}
-
-/** "You asked for: something funny · Comedy · under 2h" */
-function describeRequest(
-  prompt: string | null,
-  f: PickFilters,
-  genreName: string | null,
-): string | null {
-  const parts = [
-    prompt && `“${prompt}”`,
-    genreName,
-    f.maxRuntime && `under ${formatRuntime(f.maxRuntime)}`,
-    (f.minYear || f.maxYear) && `${f.minYear ?? "any"}–${f.maxYear ?? "now"}`,
-    f.maxCertification && (f.maxCertification === "G" ? "rated G" : `up to ${f.maxCertification}`),  ].filter(Boolean);
-  return parts.length ? `You asked for: ${parts.join(" · ")}` : null;
 }
