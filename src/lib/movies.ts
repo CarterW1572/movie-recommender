@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import { ensureMovieEmbedding } from "@/lib/embeddings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { tmdbFetch, type TmdbMovieDetails } from "@/lib/tmdb/client";
@@ -104,6 +105,14 @@ export async function ensureMovieInCatalog(movieId: number): Promise<boolean> {
   const genres = toMovieGenreRows(details);
   if (genres.length) {
     await admin.from("movie_genres").upsert(genres, { onConflict: "movie_id,genre_id" });
+  }
+
+  // Embed it now so it counts toward the user's taste vector right away.
+  // Not fatal: the next sync embeds anything that was missed.
+  try {
+    await ensureMovieEmbedding(movieId);
+  } catch (err) {
+    console.error(`Embedding movie ${movieId} failed:`, err);
   }
   return true;
 }

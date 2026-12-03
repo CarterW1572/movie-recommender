@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "sync": "tsx --env-file=.env.local --conditions=react-server scripts/sync-tmdb.ts"
+    "sync": "tsx --env-file=.env.local --conditions=react-server scripts/sync-tmdb.ts",
+    "embed": "tsx --env-file=.env.local --conditions=react-server scripts/embed-movies.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

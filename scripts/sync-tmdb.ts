@@ -2,7 +2,9 @@
  * Fill the movie catalog from TMDB.
  *   npm run sync                 # full run: 15 pages (~300 movies) per service
  *   npm run sync -- --pages 2    # quick test run; keeps existing availability rows
+ * Then embeds any movies that don't have an embedding yet.
  */
+import { embedMissingMovies } from "@/lib/embeddings";
 import { syncCatalog } from "@/lib/tmdb/sync";
 
 const pagesArg = process.argv.indexOf("--pages");
@@ -18,8 +20,10 @@ syncCatalog({
   removeStale: pagesPerService === undefined,
   log: (message) => console.log(message),
 })
-  .then((result) => {
-    console.log("\nDone:", result);
+  .then(async (result) => {
+    console.log("\nCatalog done:", result);
+    console.log("\nEmbedding new movies...");
+    console.log("Embeddings done:", await embedMissingMovies({ log: console.log }));
   })
   .catch((err) => {
     console.error("Sync failed:", err instanceof Error ? err.message : err);
