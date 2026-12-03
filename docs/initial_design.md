@@ -318,7 +318,7 @@ Target: about 3–3.5 hours per day, for 30+ hours total.
 | Tue 12/1 | Create Next.js + TypeScript app, Supabase project and Vercel deployment ("hello world" live). Get TMDB and OpenAI API keys into env vars. ✅ |
 | Wed 12/2 | Create database schema (migrations) and row-level security policies. Sign up / log in / log out working. TMDB sync script: genres, streaming services, popular movies and their US watch providers → Postgres. ✅ |
 | Thu 12/3 | Profile/onboarding: choose streaming services and region. Movie search (TMDB) and star rating UI with an onboarding "rate a few movies" step. ✅ *(done early, on 12/2; region is US only for now)* |
-| Fri 12/4 | Embeddings: enable pgvector, generate OpenAI embeddings for cached movies, add HNSW index, calculate a user's taste vector. Candidate scoring SQL function: service + filter + exclusion logic, then combine rules-based, embedding-similarity and similar-users scores. |
+| Fri 12/4 | Embeddings: enable pgvector, generate OpenAI embeddings for cached movies, add HNSW index, calculate a user's taste vector. Candidate scoring SQL function: service + filter + exclusion logic, then combine rules-based, embedding-similarity and similar-users scores. ✅ *(done early, on 12/3)* |
 | Sat 12/5 | OpenAI pick: prompt, structured JSON output, validation, save requests and recommendations to history. "Pick for me" page, results cards with "why", advanced search panel. |
 | *Sun 12/6* | *Off* |
 | Mon 12/7 | Watchlist, "not interested" / "seen it", recommendation history page. Schedule nightly TMDB sync with Vercel Cron. |
