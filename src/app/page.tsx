@@ -1,46 +1,76 @@
+import Link from "next/link";
 import { Suspense } from "react";
-import { connection } from "next/server";
-import { runHealthChecks } from "@/lib/health";
+import { PickForm } from "@/components/pick-form";
+import { getCurrentUser } from "@/lib/auth";
+import { getGenres, getMyRatings, getMyServiceIds } from "@/lib/movies";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-10 px-6 py-24">
-      <header className="flex flex-col gap-3">
-        <h1 className="text-4xl font-semibold tracking-tight">
-          What should I watch tonight?
-        </h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-10 px-6 py-16">
+      <header className="flex flex-col gap-3 text-center">
+        <h1 className="text-4xl font-semibold tracking-tight">What should I watch tonight?</h1>
         <p className="text-lg text-zinc-600 dark:text-zinc-400">
-          Pick something to watch on <em>your</em> streaming services in under a
-          minute. Coming soon.
+          Pick something to watch on <em>your</em> streaming services in under a minute.
         </p>
       </header>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium text-zinc-500">System status</h2>
-        <Suspense fallback={<p className="text-sm text-zinc-500">Checking…</p>}>
-          <Status />
-        </Suspense>
-      </section>
+      {/* Reads the login cookie, so it streams in after the static shell. */}
+      <Suspense fallback={<div className="h-14" />}>
+        <PickOrSignUp />
+      </Suspense>
     </main>
   );
 }
 
-async function Status() {
-  await connection();
-  const checks = await runHealthChecks();
+async function PickOrSignUp() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return (
+      <div className="flex justify-center gap-4">
+        <Link
+          href="/signup"
+          className="rounded-full bg-foreground px-6 py-3 font-medium text-background"
+        >
+          Sign up
+        </Link>
+        <Link href="/login" className="rounded-full border border-zinc-300 px-6 py-3 dark:border-zinc-700">
+          Log in
+        </Link>
+      </div>
+    );
+  }
+
+  const [services, ratings, genres] = await Promise.all([
+    getMyServiceIds(user.id),
+    getMyRatings(user.id),
+    getGenres(),
+  ]);
+
+  if (services.length === 0) {
+    return (
+      <p className="text-center">
+        First,{" "}
+        <Link href="/onboarding" className="underline">
+          choose your streaming services
+        </Link>
+        .
+      </p>
+    );
+  }
 
   return (
-    <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
-      {checks.map((c) => (
-        <li key={c.name} className="flex items-center justify-between px-4 py-3">
-          <span>{c.name}</span>
-          <span
-            className={`text-sm ${c.ok ? "text-emerald-600" : "text-red-600"}`}
-          >
-            {c.ok ? "✓" : "✗"} {c.detail}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-4">
+      <PickForm genres={genres} />
+      {ratings.length < 5 && (
+        <p className="text-center text-sm text-zinc-500">
+          Tip:{" "}
+          <Link href="/rate" className="underline">
+            rate a few more movies
+          </Link>{" "}
+          for better picks.
+        </p>
+      )}
+    </div>
   );
 }

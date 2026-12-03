@@ -127,6 +127,15 @@ export async function getServiceOptions(): Promise<ServiceOption[]> {
   return (data ?? []).map((s) => ({ id: s.id, name: s.name, logoPath: s.logo_path }));
 }
 
+export type GenreOption = { id: number; name: string };
+
+/** All movie genres, for the advanced search filter. */
+export async function getGenres(): Promise<GenreOption[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("genres").select("id, name").order("name");
+  return (data ?? []).map((g) => ({ id: g.id, name: g.name }));
+}
+
 /** Service IDs the logged-in user subscribes to. */
 export async function getMyServiceIds(userId: string): Promise<number[]> {
   const supabase = await createClient();
