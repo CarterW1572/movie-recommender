@@ -323,7 +323,7 @@ Target: about 3–3.5 hours per day, for 30+ hours total.
 | *Sun 12/6* | *Off* |
 | Mon 12/7 | Watchlist, "not interested" / "seen it", recommendation history page. Schedule nightly TMDB sync with Vercel Cron. ✅ *(done early, on 12/3; cron needs `CRON_SECRET` set in Vercel)* |
 | Tue 12/8 | Group mode: create groups, add members by username, add guests with liked movies, combined candidate query, group LLM prompt and group results UI. ✅ *(done early, on 12/3)* |
-| Wed 12/9 | UI polish, loading and error states, mobile layout. Have friends test it; fix bugs, tune scoring weights and prompt. |
+| Wed 12/9 | UI polish, loading and error states, mobile layout. Have friends test it; fix bugs, tune scoring weights and prompt. *(UI polish, error/404 pages and mobile layout done early, on 12/3; friend testing and tuning still to do.)* |
 | Thu 12/10 | Final deploy, README with screenshots and setup steps, update log, then submit. |
 
 **If a day runs over:** the first things to simplify are group mode (drop guests, or support only "anyone in the group has the service") and the similar-users scoring factor (keep its weight at 0 until there are enough users). Both can be cut without breaking the core "Pick for me" flow.

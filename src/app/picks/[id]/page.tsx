@@ -8,7 +8,7 @@ import { requireUser } from "@/lib/auth";
 import { describeRequest } from "@/lib/format";
 import { getPickRequest } from "@/lib/history";
 
-export const metadata: Metadata = { title: "Your picks · MoviePicker" };
+export const metadata: Metadata = { title: "Picks · MoviePicker" };
 
 export default function PicksPage({ params }: PageProps<"/picks/[id]">) {
   return (

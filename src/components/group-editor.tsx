@@ -91,6 +91,8 @@ function OneFieldForm({
 }) {
   const [state, formAction, pending] = useActionState<GroupFormState, FormData>(action, {});
   const formRef = useRef<HTMLFormElement>(null);
+  // The result the user has typed over since; its error is no longer shown.
+  const [editedSince, setEditedSince] = useState<GroupFormState | null>(null);
   useEffect(() => {
     if (state.done) formRef.current?.reset();
   }, [state.done]);
@@ -107,13 +109,14 @@ function OneFieldForm({
           maxLength={30}
           placeholder={placeholder}
           disabled={disabled}
+          onChange={() => setEditedSince(state)}
           className={input}
         />
         <button type="submit" disabled={pending || disabled} className={primary}>
           {pending ? "Adding…" : button}
         </button>
       </div>
-      <Alert error={state.error} />
+      <Alert error={editedSince === state ? null : state.error} />
     </form>
   );
 }
