@@ -53,10 +53,14 @@ export async function runHealthChecks(): Promise<CheckResult[]> {
     check("Supabase", [supabaseUrl, supabaseKey], () =>
       ping(`${supabaseUrl}/auth/v1/settings`, { apikey: supabaseKey! }),
     ),
-    check("Supabase secret key", [supabaseSecret], async () => ({
-      ok: true,
-      detail: "set",
-    })),
+    // An admin-only endpoint: succeeds only with a real secret (or service_role) key,
+    // so a publishable key pasted into the wrong variable shows up here.
+    check("Supabase secret key", [supabaseUrl, supabaseSecret], () =>
+      ping(`${supabaseUrl}/auth/v1/admin/users?per_page=1`, {
+        apikey: supabaseSecret!,
+        Authorization: `Bearer ${supabaseSecret}`,
+      }),
+    ),
     check("TMDB", [tmdbToken], () =>
       ping("https://api.themoviedb.org/3/configuration", {
         Authorization: `Bearer ${tmdbToken}`,

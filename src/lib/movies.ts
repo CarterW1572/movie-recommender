@@ -79,11 +79,12 @@ export async function searchTmdbMovies(query: string): Promise<MovieCard[]> {
  */
 export async function ensureMovieInCatalog(movieId: number): Promise<boolean> {
   const admin = createAdminClient();
-  const { data: existing } = await admin
+  const { data: existing, error: selectError } = await admin
     .from("movies")
     .select("id")
     .eq("id", movieId)
     .maybeSingle();
+  if (selectError) console.error(`Checking movie ${movieId} failed:`, selectError.message);
   if (existing) return true;
 
   let details: TmdbMovieDetails;
@@ -92,7 +93,8 @@ export async function ensureMovieInCatalog(movieId: number): Promise<boolean> {
       language: "en-US",
       append_to_response: "release_dates",
     });
-  } catch {
+  } catch (err) {
+    console.error(`Loading movie ${movieId} from TMDB failed:`, err);
     return false;
   }
   if (details.adult) return false;
@@ -100,7 +102,10 @@ export async function ensureMovieInCatalog(movieId: number): Promise<boolean> {
   const { error } = await admin
     .from("movies")
     .upsert(toMovieRow(details, new Date().toISOString()), { onConflict: "id" });
-  if (error) return false;
+  if (error) {
+    console.error(`Saving movie ${movieId} to the catalog failed:`, error.message);
+    return false;
+  }
 
   const genres = toMovieGenreRows(details);
   if (genres.length) {
