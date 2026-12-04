@@ -55,7 +55,7 @@ async function MyRatings({ searchParams }: { searchParams: SearchParams }) {
   const sortParam = first(params.sort);
   const sort: RatingSort = (RATING_SORTS as readonly string[]).includes(sortParam)
     ? (sortParam as RatingSort)
-    : "newest";
+    : "recent";
 
   const [{ movies, total, page, totalPages }, everything] = await Promise.all([
     getMyRatingsPage(user.id, { page: parsePage(params.page), query, sort }),
@@ -68,7 +68,7 @@ async function MyRatings({ searchParams }: { searchParams: SearchParams }) {
   function href(p: number) {
     const qs = new URLSearchParams();
     if (query) qs.set("q", query);
-    if (sort !== "newest") qs.set("sort", sort);
+    if (sort !== "recent") qs.set("sort", sort);
     if (p > 1) qs.set("page", String(p));
     const s = qs.toString();
     return `/rate${s ? `?${s}` : ""}#your-ratings`;

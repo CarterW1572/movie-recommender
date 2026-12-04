@@ -7,7 +7,7 @@ import { NavLink } from "./nav-link";
 const PAGES = [
   { href: "/watchlist", label: "Watchlist" },
   { href: "/groups", label: "Groups" },
-  { href: "/history", label: "History" },
+  // History (/history) is hidden for now; the page still works if linked again.
   { href: "/rate", label: "Rate" },
 ];
 

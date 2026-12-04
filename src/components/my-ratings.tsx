@@ -7,10 +7,12 @@ import { Stars } from "@/components/stars";
 import type { RatedMovie, RatingSort } from "@/lib/movies";
 
 const SORT_LABELS: Record<RatingSort, string> = {
-  newest: "Newest",
+  recent: "Recently rated",
   highest: "Highest rated",
   lowest: "Lowest rated",
   title: "Title (A–Z)",
+  latest: "Release date (latest)",
+  earliest: "Release date (earliest)",
 };
 
 /**
@@ -33,7 +35,7 @@ export function RatingsControls({ query, sort }: { query: string; sort: RatingSo
   function go(next: { q: string; sort: RatingSort }) {
     const params = new URLSearchParams();
     if (next.q) params.set("q", next.q);
-    if (next.sort !== "newest") params.set("sort", next.sort);
+    if (next.sort !== "recent") params.set("sort", next.sort);
     const qs = params.toString();
     startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   }

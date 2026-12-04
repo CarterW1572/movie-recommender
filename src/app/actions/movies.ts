@@ -17,7 +17,7 @@ function isMovieId(value: unknown): value is number {
 
 /**
  * Save (or change) the logged-in user's 1–5 star rating for a movie.
- * Changing stars keeps the original rated_at, so "newest" means first rated.
+ * Changing stars keeps the original rated_at, so "recently rated" means first rated.
  */
 export async function rateMovie(movieId: number, rating: number): Promise<Result> {
   const user = await getCurrentUser();

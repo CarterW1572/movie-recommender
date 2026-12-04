@@ -181,8 +181,15 @@ export async function getMyRatingMap(userId: string): Promise<Record<number, num
   }
 }
 
-export const RATINGS_PER_PAGE = 50;
-export const RATING_SORTS = ["newest", "highest", "lowest", "title"] as const;
+export const RATINGS_PER_PAGE = 25;
+export const RATING_SORTS = [
+  "recent",
+  "highest",
+  "lowest",
+  "title",
+  "latest",
+  "earliest",
+] as const;
 export type RatingSort = (typeof RATING_SORTS)[number];
 
 export type RatingsPage = {
@@ -218,7 +225,10 @@ export async function getMyRatingsPage(
     if (sort === "title") q = q.order("movies(title)");
     if (sort === "highest") q = q.order("rating", { ascending: false });
     if (sort === "lowest") q = q.order("rating");
-    // Newest first, then by id so pages never overlap.
+    // Movies without a release date go last either way.
+    if (sort === "latest") q = q.order("movies(release_date)", { ascending: false, nullsFirst: false });
+    if (sort === "earliest") q = q.order("movies(release_date)", { nullsFirst: false });
+    // Most recently rated first, then by id so pages never overlap.
     q = q.order("rated_at", { ascending: false }).order("movie_id");
     const from = (p - 1) * RATINGS_PER_PAGE;
     return q.range(from, from + RATINGS_PER_PAGE - 1);
