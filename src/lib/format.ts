@@ -1,4 +1,16 @@
-import type { PickFilters } from "@/lib/pick";
+import type { PickFilters, SeenMode, WatchlistMode } from "@/lib/pick";
+
+const WATCHLIST_LABELS: Record<WatchlistMode, string> = {
+  prefer: "watchlist first",
+  only: "from watchlist",
+  everyone: "on everyone's watchlist",
+};
+
+const SEEN_LABELS: Record<SeenMode, string> = {
+  some_new: "new to someone",
+  include: "rewatches OK",
+  only: "rewatches only",
+};
 
 /** 112 → "1h 52m", 120 → "2h", 45 → "45m" */
 export function formatRuntime(minutes: number) {
@@ -19,6 +31,8 @@ export function describeRequest(
     f.maxRuntime && `under ${formatRuntime(f.maxRuntime)}`,
     (f.minYear || f.maxYear) && `${f.minYear ?? "any"}–${f.maxYear ?? "now"}`,
     f.maxCertification && (f.maxCertification === "G" ? "rated G" : `up to ${f.maxCertification}`),
+    f.watchlist && WATCHLIST_LABELS[f.watchlist],
+    f.seen && SEEN_LABELS[f.seen],
   ].filter(Boolean);
   return parts.length ? parts.join(" · ") : null;
 }

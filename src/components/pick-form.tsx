@@ -4,10 +4,26 @@ import { useActionState, useState } from "react";
 import { pickForMe, type PickFormState } from "@/app/actions/pick";
 import { formatRuntime } from "@/lib/format";
 import type { GenreOption } from "@/lib/movies";
-import type { PickFilters } from "@/lib/pick";
+import type { PickFilters, SeenMode, WatchlistMode } from "@/lib/pick";
 
 const RUNTIMES = [90, 105, 120, 150];
 const CERTIFICATIONS = ["G", "PG", "PG-13", "R"];
+
+/** "Pick from" choices; the last one only makes sense for groups. */
+const WATCHLIST_OPTIONS: { value: WatchlistMode | ""; solo: string; group: string | null }[] = [
+  { value: "", solo: "Anything", group: "Anything" },
+  { value: "prefer", solo: "Prefer my watchlist", group: "Prefer our watchlists" },
+  { value: "only", solo: "Only my watchlist", group: "Anyone's watchlist" },
+  { value: "everyone", solo: "", group: "Everyone's watchlist" },
+];
+
+/** "Already seen" choices; "some_new" only makes sense for groups. */
+const SEEN_OPTIONS: { value: SeenMode | ""; solo: string; group: string }[] = [
+  { value: "", solo: "New to me", group: "New to everyone" },
+  { value: "some_new", solo: "", group: "New to at least one of us" },
+  { value: "include", solo: "Include rewatches", group: "Include rewatches" },
+  { value: "only", solo: "Only rewatches", group: "Only group rewatches" },
+];
 
 const field =
   "rounded-md border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
@@ -28,8 +44,13 @@ export function PickForm({
 }) {
   const [state, formAction, pending] = useActionState<PickFormState, FormData>(pickForMe, {});
   const [watchingWith, setWatchingWith] = useState("");
+  const [watchlist, setWatchlist] = useState<WatchlistMode | "">("");
+  const [seen, setSeen] = useState<SeenMode | "">("");
   const thisYear = new Date().getFullYear();
   const forGroup = Boolean(groupId || watchingWith);
+  // Switching back to "Just me" turns group-only choices into their solo match.
+  const watchlistValue = !forGroup && watchlist === "everyone" ? "only" : watchlist;
+  const seenValue = !forGroup && seen === "some_new" ? "" : seen;
 
   return (
     <form action={formAction} className="flex flex-col gap-6">
@@ -115,6 +136,42 @@ export function PickForm({
               />
             </div>
           </fieldset>
+          <label className="flex flex-col gap-1">
+            Pick from
+            <select
+              name="watchlist"
+              value={watchlistValue}
+              onChange={(e) => setWatchlist(e.target.value as WatchlistMode | "")}
+              className={field}
+            >
+              {WATCHLIST_OPTIONS.filter((o) => (forGroup ? o.group : o.solo)).map((o) => (
+                <option key={o.value} value={o.value}>
+                  {forGroup ? o.group : o.solo}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            Already seen
+            <select
+              name="seen"
+              value={seenValue}
+              onChange={(e) => setSeen(e.target.value as SeenMode | "")}
+              className={field}
+            >
+              {SEEN_OPTIONS.filter((o) => (forGroup ? o.group : o.solo)).map((o) => (
+                <option key={o.value} value={o.value}>
+                  {forGroup ? o.group : o.solo}
+                </option>
+              ))}
+            </select>
+            {seenValue === "include" || seenValue === "only" ? (
+              <span className="text-xs text-zinc-500">
+                Rewatches are movies {forGroup ? "everyone who's seen them" : "you"} rated 4★+ or
+                marked Seen it.
+              </span>
+            ) : null}
+          </label>
           <label className="flex flex-col gap-1">
             Age rating
             <select name="maxCertification" defaultValue="" className={field}>

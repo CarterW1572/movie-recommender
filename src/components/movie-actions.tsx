@@ -47,6 +47,9 @@ export function MovieActions({
   const dismiss = (reason: DismissReason | null) =>
     update({ dismissed: reason }, () => setDismissed(movieId, reason));
   const rate = (rating: number) => update({ rating }, () => rateMovie(movieId, rating));
+  // Rated movies count as seen too (they can come back as rewatches).
+  const rated = status.rating !== null;
+  const seen = status.dismissed === "seen" || rated;
 
   if (status.dismissed === "not_interested") {
     return (
@@ -76,18 +79,20 @@ export function MovieActions({
         <button
           type="button"
           onClick={() => dismiss(status.dismissed === "seen" ? null : "seen")}
-          aria-pressed={status.dismissed === "seen"}
-          className={`${button} ${status.dismissed === "seen" ? active : ""}`}
+          aria-pressed={seen}
+          disabled={rated && status.dismissed !== "seen"}
+          title={rated ? "You've rated this movie" : undefined}
+          className={`${button} ${seen ? active : ""}`}
         >
-          {status.dismissed === "seen" ? "✓ Seen it" : "Seen it"}
+          {seen ? "✓ Seen it" : "Seen it"}
         </button>
-        {status.dismissed !== "seen" && (
+        {!seen && (
           <button type="button" onClick={() => dismiss("not_interested")} className={button}>
             🚫 Not interested
           </button>
         )}
       </div>
-      {status.dismissed === "seen" && (
+      {seen && (
         <div className="flex items-center gap-2 text-sm text-zinc-500">
           {status.rating ? "Your rating:" : "Rate it to improve your picks:"}
           <Stars value={status.rating ?? 0} onChange={rate} label={title} />
