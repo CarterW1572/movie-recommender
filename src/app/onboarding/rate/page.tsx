@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RateMovies } from "@/components/rate-movies";
 import { requireUser } from "@/lib/auth";
-import { getMyRatings, getWellKnownMovies } from "@/lib/movies";
+import { getMyRatingMap, getWellKnownMovies } from "@/lib/movies";
 
 export const metadata: Metadata = { title: "Rate some movies · MoviePicker" };
 
@@ -30,7 +30,7 @@ async function Rater() {
   const user = await requireUser();
   const [suggestions, ratings] = await Promise.all([
     getWellKnownMovies(),
-    getMyRatings(user.id),
+    getMyRatingMap(user.id),
   ]);
   return (
     <RateMovies

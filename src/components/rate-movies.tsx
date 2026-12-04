@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { rateMovie, removeRating, searchMovies } from "@/app/actions/movies";
+import { rateMovie, searchMovies } from "@/app/actions/movies";
 import { Poster } from "@/components/poster";
 import { Stars } from "@/components/stars";
-import type { MovieCard, RatedMovie } from "@/lib/movies";
+import type { MovieCard } from "@/lib/movies";
 
 const SUGGESTIONS_SHOWN = 12;
 
@@ -14,18 +14,21 @@ export function RateMovies({
   initialRatings,
   goal,
   finishHref,
-  showRatedList = false,
 }: {
   suggestions: MovieCard[];
-  initialRatings: RatedMovie[];
+  /** Movie id -> stars for everything the user has already rated. */
+  initialRatings: Record<number, number>;
   /** During onboarding: how many ratings unlock "Finish". */
   goal?: number;
   finishHref?: string;
-  showRatedList?: boolean;
 }) {
-  const [rated, setRated] = useState(
-    () => new Map(initialRatings.map((m) => [m.id, m])),
-  );
+  const [rated, setRated] = useState(() => toMap(initialRatings));
+  // A rating change refreshes the page with fresh server ratings; adopt them.
+  const [serverRatings, setServerRatings] = useState(initialRatings);
+  if (serverRatings !== initialRatings) {
+    setServerRatings(initialRatings);
+    setRated(toMap(initialRatings));
+  }
   const [skipped, setSkipped] = useState<Set<number>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
 
@@ -51,30 +54,16 @@ export function RateMovies({
   async function rate(movie: MovieCard, rating: number) {
     setError(null);
     const previous = rated.get(movie.id);
-    setRated((m) => new Map(m).set(movie.id, { ...movie, rating }));
+    setRated((m) => new Map(m).set(movie.id, rating));
     const res = await rateMovie(movie.id, rating);
     if (!res.ok) {
       setError(res.error);
       setRated((m) => {
         const copy = new Map(m);
-        if (previous) copy.set(movie.id, previous);
+        if (previous !== undefined) copy.set(movie.id, previous);
         else copy.delete(movie.id);
         return copy;
       });
-    }
-  }
-
-  async function unrate(movie: RatedMovie) {
-    setError(null);
-    setRated((m) => {
-      const copy = new Map(m);
-      copy.delete(movie.id);
-      return copy;
-    });
-    const res = await removeRating(movie.id);
-    if (!res.ok) {
-      setError(res.error);
-      setRated((m) => new Map(m).set(movie.id, movie));
     }
   }
 
@@ -148,33 +137,12 @@ export function RateMovies({
           />
         )}
       </section>
-
-      {showRatedList && rated.size > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium text-zinc-500">Your ratings ({rated.size})</h2>
-          <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
-            {[...rated.values()].map((m) => (
-              <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-2">
-                <span className="truncate">
-                  {m.title} {m.year && <span className="text-zinc-500">({m.year})</span>}
-                </span>
-                <span className="flex shrink-0 items-center gap-3">
-                  <Stars value={m.rating} onChange={(r) => rate(m, r)} label={m.title} />
-                  <button
-                    type="button"
-                    onClick={() => unrate(m)}
-                    className="text-xs text-zinc-500 hover:underline"
-                  >
-                    Remove
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   );
+}
+
+function toMap(ratings: Record<number, number>) {
+  return new Map(Object.entries(ratings).map(([id, r]) => [Number(id), r]));
 }
 
 function MovieGrid({
@@ -184,7 +152,7 @@ function MovieGrid({
   onSkip,
 }: {
   movies: MovieCard[];
-  rated: Map<number, RatedMovie>;
+  rated: Map<number, number>;
   onRate: (movie: MovieCard, rating: number) => void;
   onSkip?: (movie: MovieCard) => void;
 }) {
@@ -198,7 +166,7 @@ function MovieGrid({
           </p>
           <div className="flex items-center justify-between">
             <Stars
-              value={rated.get(m.id)?.rating ?? 0}
+              value={rated.get(m.id) ?? 0}
               onChange={(r) => onRate(m, r)}
               label={m.title}
             />

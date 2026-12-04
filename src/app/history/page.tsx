@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LocalTime } from "@/components/local-time";
+import { Pagination, parsePage } from "@/components/pagination";
 import { Poster } from "@/components/poster";
 import { requireUser } from "@/lib/auth";
 import { describeRequest } from "@/lib/format";
@@ -9,20 +10,20 @@ import { getHistory } from "@/lib/history";
 
 export const metadata: Metadata = { title: "History · MoviePicker" };
 
-export default function HistoryPage() {
+export default function HistoryPage({ searchParams }: PageProps<"/history">) {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-6 py-12">
       <h1 className="text-2xl font-semibold tracking-tight">Your past picks</h1>
       <Suspense fallback={<p className="text-zinc-500">Loading your history…</p>}>
-        <History />
+        <History searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function History() {
-  const user = await requireUser();
-  const entries = await getHistory(user.id);
+async function History({ searchParams }: { searchParams: PageProps<"/history">["searchParams"] }) {
+  const [user, params] = await Promise.all([requireUser(), searchParams]);
+  const { entries, page, totalPages } = await getHistory(user.id, parsePage(params.page));
 
   if (entries.length === 0) {
     return (
@@ -35,7 +36,19 @@ async function History() {
     );
   }
 
+  const pager = (
+    <Pagination
+      page={page}
+      totalPages={totalPages}
+      href={(p) => (p === 1 ? "/history" : `/history?page=${p}`)}
+      prevLabel="← Newer"
+      nextLabel="Older →"
+    />
+  );
+
   return (
+    <div className="flex flex-col gap-6">
+    {pager}
     <ul className="flex flex-col gap-4">
       {entries.map((entry) => (
         <li key={entry.id}>
@@ -61,5 +74,7 @@ async function History() {
         </li>
       ))}
     </ul>
+    {pager}
+    </div>
   );
 }

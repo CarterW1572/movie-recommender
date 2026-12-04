@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ServicePicker } from "@/components/service-picker";
 import { requireUser } from "@/lib/auth";
-import { getMyRatings, getMyServiceIds, getServiceOptions } from "@/lib/movies";
+import { countMyRatings, getMyServiceIds, getServiceOptions } from "@/lib/movies";
 
 export const metadata: Metadata = { title: "Me · MoviePicker" };
 
@@ -20,10 +20,10 @@ export default function MePage() {
 
 async function Account() {
   const user = await requireUser(); // logged-out visitors go to /login
-  const [services, selected, ratings] = await Promise.all([
+  const [services, selected, ratingCount] = await Promise.all([
     getServiceOptions(),
     getMyServiceIds(user.id),
-    getMyRatings(user.id),
+    countMyRatings(user.id),
   ]);
 
   return (
@@ -35,7 +35,7 @@ async function Account() {
         <dd>{user.email}</dd>
         <dt className="text-zinc-500">Ratings</dt>
         <dd>
-          {ratings.length}{" "}
+          {ratingCount}{" "}
           <Link href="/rate" className="text-sm text-zinc-500 underline">
             Rate more or edit
           </Link>

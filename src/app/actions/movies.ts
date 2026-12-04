@@ -15,7 +15,10 @@ function isMovieId(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) > 0;
 }
 
-/** Save (or change) the logged-in user's 1–5 star rating for a movie. */
+/**
+ * Save (or change) the logged-in user's 1–5 star rating for a movie.
+ * Changing stars keeps the original rated_at, so "newest" means first rated.
+ */
 export async function rateMovie(movieId: number, rating: number): Promise<Result> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "Please log in again." };
@@ -29,10 +32,11 @@ export async function rateMovie(movieId: number, rating: number): Promise<Result
 
   const supabase = await createClient();
   const { error } = await supabase.from("ratings").upsert(
-    { user_id: user.id, movie_id: movieId, rating, rated_at: new Date().toISOString() },
+    { user_id: user.id, movie_id: movieId, rating },
     { onConflict: "user_id,movie_id" },
   );
   if (error) return { ok: false, error: "Couldn't save your rating. Try again." };
+  refresh(); // Updates the "Your ratings" list on /rate.
   return { ok: true };
 }
 
@@ -48,6 +52,7 @@ export async function removeRating(movieId: number): Promise<Result> {
     .eq("user_id", user.id)
     .eq("movie_id", movieId);
   if (error) return { ok: false, error: "Couldn't remove your rating. Try again." };
+  refresh();
   return { ok: true };
 }
 

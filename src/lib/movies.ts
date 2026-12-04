@@ -151,16 +151,89 @@ export async function getMyServiceIds(userId: string): Promise<number[]> {
   return (data ?? []).map((r) => r.service_id);
 }
 
-/** The logged-in user's ratings, newest first. */
-export async function getMyRatings(userId: string): Promise<RatedMovie[]> {
+/** How many movies the user has rated. */
+export async function countMyRatings(userId: string): Promise<number> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { count } = await supabase
     .from("ratings")
-    .select("rating, movies (id, title, release_date, poster_path)")
-    .eq("user_id", userId)
-    .order("rated_at", { ascending: false });
+    .select("movie_id", { count: "exact", head: true })
+    .eq("user_id", userId);
+  return count ?? 0;
+}
 
-  return (data ?? []).flatMap((r) => {
+/**
+ * Every movie the user has rated, as movie id -> stars. Just ids, so it stays
+ * small; used to hide rated suggestions and show stars on search results.
+ */
+export async function getMyRatingMap(userId: string): Promise<Record<number, number>> {
+  const supabase = await createClient();
+  const map: Record<number, number> = {};
+  const CHUNK = 1000; // PostgREST's per-request row cap
+  for (let from = 0; ; from += CHUNK) {
+    const { data } = await supabase
+      .from("ratings")
+      .select("movie_id, rating")
+      .eq("user_id", userId)
+      .order("movie_id")
+      .range(from, from + CHUNK - 1);
+    for (const r of data ?? []) map[r.movie_id] = r.rating;
+    if (!data || data.length < CHUNK) return map;
+  }
+}
+
+export const RATINGS_PER_PAGE = 50;
+export const RATING_SORTS = ["newest", "highest", "lowest", "title"] as const;
+export type RatingSort = (typeof RATING_SORTS)[number];
+
+export type RatingsPage = {
+  movies: RatedMovie[];
+  /** Ratings matching the search (all of them with no search). */
+  total: number;
+  /** The page shown; past-the-end pages fall back to the last one. */
+  page: number;
+  totalPages: number;
+};
+
+/** One page of the user's ratings, optionally filtered by title. */
+export async function getMyRatingsPage(
+  userId: string,
+  { page, query, sort }: { page: number; query: string; sort: RatingSort },
+): Promise<RatingsPage> {
+  const supabase = await createClient();
+
+  function matching(head = false) {
+    let q = supabase
+      .from("ratings")
+      .select("rating, movies!inner (id, title, release_date, poster_path)", {
+        count: "exact",
+        head,
+      })
+      .eq("user_id", userId);
+    if (query) q = q.ilike("movies.title", `%${escapeLike(query)}%`);
+    return q;
+  }
+
+  function load(p: number) {
+    let q = matching();
+    if (sort === "title") q = q.order("movies(title)");
+    if (sort === "highest") q = q.order("rating", { ascending: false });
+    if (sort === "lowest") q = q.order("rating");
+    // Newest first, then by id so pages never overlap.
+    q = q.order("rated_at", { ascending: false }).order("movie_id");
+    const from = (p - 1) * RATINGS_PER_PAGE;
+    return q.range(from, from + RATINGS_PER_PAGE - 1);
+  }
+
+  let result = await load(page);
+  // A page past the end is rejected without a count; count separately then.
+  const total = result.error ? ((await matching(true)).count ?? 0) : (result.count ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / RATINGS_PER_PAGE));
+  if (page > totalPages) {
+    page = totalPages;
+    result = await load(page);
+  }
+
+  const movies = (result.data ?? []).flatMap((r) => {
     const m = r.movies as unknown as {
       id: number;
       title: string;
@@ -178,4 +251,10 @@ export async function getMyRatings(userId: string): Promise<RatedMovie[]> {
       },
     ];
   });
+  return { movies, total, page, totalPages };
+}
+
+/** Escape LIKE wildcards so a search for "100%" matches literally. */
+function escapeLike(s: string): string {
+  return s.replace(/[\\%_]/g, (c) => `\\${c}`);
 }

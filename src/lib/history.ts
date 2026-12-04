@@ -164,20 +164,51 @@ export type HistoryEntry = {
   picks: { id: number; title: string; posterPath: string | null }[];
 };
 
-/** The user's past "Pick for me" requests, newest first. */
-export async function getHistory(userId: string, limit = 50): Promise<HistoryEntry[]> {
+export const HISTORY_PER_PAGE = 25;
+
+export type HistoryPage = {
+  entries: HistoryEntry[];
+  /** The page shown; past-the-end pages fall back to the last one. */
+  page: number;
+  totalPages: number;
+};
+
+/** One page of the user's past "Pick for me" requests, newest first. */
+export async function getHistory(userId: string, page: number): Promise<HistoryPage> {
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("recommendation_requests")
-    .select(
-      "id, created_at, prompt, filters, groups (name), recommendations (rank, movies (id, title, poster_path))",
-    )
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(limit);
+
+  function load(p: number) {
+    const from = (p - 1) * HISTORY_PER_PAGE;
+    return supabase
+      .from("recommendation_requests")
+      .select(
+        "id, created_at, prompt, filters, groups (name), recommendations (rank, movies (id, title, poster_path))",
+        { count: "exact" },
+      )
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, from + HISTORY_PER_PAGE - 1);
+  }
+
+  let result = await load(page);
+  // A page past the end is rejected without a count; count separately then.
+  const total = result.error
+    ? ((
+        await supabase
+          .from("recommendation_requests")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId)
+      ).count ?? 0)
+    : (result.count ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / HISTORY_PER_PAGE));
+  if (page > totalPages) {
+    page = totalPages;
+    result = await load(page);
+  }
 
   type Rec = { rank: number; movies: { id: number; title: string; poster_path: string | null } | null };
-  return (data ?? []).map((r) => ({
+  const entries = (result.data ?? []).map((r) => ({
     id: r.id,
     createdAt: r.created_at,
     prompt: r.prompt,
@@ -192,4 +223,5 @@ export async function getHistory(userId: string, limit = 50): Promise<HistoryEnt
         posterPath: rec.movies!.poster_path,
       })),
   }));
+  return { entries, page, totalPages };
 }
