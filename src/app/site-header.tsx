@@ -43,6 +43,9 @@ async function UserMenu() {
       <Link href="/watchlist" className="hover:underline">
         Watchlist
       </Link>
+      <Link href="/groups" className="hover:underline">
+        Groups
+      </Link>
       <Link href="/history" className="hover:underline">
         History
       </Link>

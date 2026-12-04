@@ -30,7 +30,18 @@ async function Picks({ params }: { params: PageProps<"/picks/[id]">["params"] })
   return (
     <>
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Your picks</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {request.group ? (
+            <>
+              Picks for{" "}
+              <Link href={`/groups/${request.group.id}`} className="underline">
+                {request.group.name}
+              </Link>
+            </>
+          ) : (
+            "Your picks"
+          )}
+        </h1>
         {asked && <p className="text-sm text-zinc-500">You asked for: {asked}</p>}
       </header>
 
@@ -45,8 +56,12 @@ async function Picks({ params }: { params: PageProps<"/picks/[id]">["params"] })
           filters={request.filters}
           prompt={request.prompt}
           exclude={request.picks.map((p) => p.id)}
+          groupId={request.group?.id ?? null}
         />
-        <Link href="/" className="text-sm text-zinc-500 underline">
+        <Link
+          href={request.group ? `/groups/${request.group.id}` : "/"}
+          className="text-sm text-zinc-500 underline"
+        >
           Change filters
         </Link>
       </div>

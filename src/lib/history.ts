@@ -26,6 +26,8 @@ export type PickRequest = {
   prompt: string | null;
   filters: PickFilters;
   genreName: string | null;
+  /** The group it was for (null for solo picks or a deleted group). */
+  group: { id: string; name: string } | null;
   picks: PickedMovie[];
 };
 
@@ -102,7 +104,9 @@ export async function getPickRequest(userId: string, requestId: string): Promise
 
   const { data: request } = await supabase
     .from("recommendation_requests")
-    .select("id, created_at, prompt, filters, recommendations (rank, explanation, movie_id)")
+    .select(
+      "id, created_at, prompt, filters, groups (id, name), recommendations (rank, explanation, movie_id)",
+    )
     .eq("id", requestId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -128,6 +132,7 @@ export async function getPickRequest(userId: string, requestId: string): Promise
     prompt: request.prompt,
     filters,
     genreName,
+    group: (request.groups as unknown as { id: string; name: string } | null) ?? null,
     picks,
   };
 }
@@ -155,6 +160,7 @@ export type HistoryEntry = {
   createdAt: string;
   prompt: string | null;
   filters: PickFilters;
+  groupName: string | null;
   picks: { id: number; title: string; posterPath: string | null }[];
 };
 
@@ -163,7 +169,9 @@ export async function getHistory(userId: string, limit = 50): Promise<HistoryEnt
   const supabase = await createClient();
   const { data } = await supabase
     .from("recommendation_requests")
-    .select("id, created_at, prompt, filters, recommendations (rank, movies (id, title, poster_path))")
+    .select(
+      "id, created_at, prompt, filters, groups (name), recommendations (rank, movies (id, title, poster_path))",
+    )
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -174,6 +182,7 @@ export async function getHistory(userId: string, limit = 50): Promise<HistoryEnt
     createdAt: r.created_at,
     prompt: r.prompt,
     filters: (r.filters ?? {}) as PickFilters,
+    groupName: (r.groups as unknown as { name: string } | null)?.name ?? null,
     picks: (r.recommendations as unknown as Rec[])
       .filter((rec) => rec.movies)
       .sort((a, b) => a.rank - b.rank)

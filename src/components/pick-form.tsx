@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { pickForMe, type PickFormState } from "@/app/actions/pick";
 import { formatRuntime } from "@/lib/format";
 import type { GenreOption } from "@/lib/movies";
@@ -12,14 +12,48 @@ const CERTIFICATIONS = ["G", "PG", "PG-13", "R"];
 const field =
   "rounded-md border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
 
-/** The "Pick for me" button with the optional advanced search panel. */
-export function PickForm({ genres }: { genres: GenreOption[] }) {
+/**
+ * The "Pick for me" button with the optional advanced search panel.
+ * With `groupId` it always picks for that group; with `groups` (home page)
+ * it shows a "Watching with" choice.
+ */
+export function PickForm({
+  genres,
+  groupId,
+  groups = [],
+}: {
+  genres: GenreOption[];
+  groupId?: string;
+  groups?: { id: string; name: string }[];
+}) {
   const [state, formAction, pending] = useActionState<PickFormState, FormData>(pickForMe, {});
+  const [watchingWith, setWatchingWith] = useState("");
   const thisYear = new Date().getFullYear();
+  const forGroup = Boolean(groupId || watchingWith);
 
   return (
     <form action={formAction} className="flex flex-col gap-6">
-      <PickButton pending={pending} label="🎲 Pick for me" />
+      {groupId && <input type="hidden" name="groupId" value={groupId} />}
+      <PickButton pending={pending} label={forGroup ? "🎲 Pick for the group" : "🎲 Pick for me"} />
+
+      {!groupId && groups.length > 0 && (
+        <label className="flex items-center justify-center gap-2 text-sm">
+          Watching with
+          <select
+            name="groupId"
+            value={watchingWith}
+            onChange={(e) => setWatchingWith(e.target.value)}
+            className={field}
+          >
+            <option value="">Just me</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <details className="group rounded-lg border border-zinc-200 dark:border-zinc-800">
         <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium">
@@ -105,14 +139,17 @@ export function TryAgainForm({
   filters,
   prompt,
   exclude,
+  groupId,
 }: {
   filters: PickFilters;
   prompt: string | null;
   exclude: number[];
+  groupId: string | null;
 }) {
   const [state, formAction, pending] = useActionState<PickFormState, FormData>(pickForMe, {});
   return (
     <form action={formAction} className="flex flex-col items-center gap-3">
+      {groupId && <input type="hidden" name="groupId" value={groupId} />}
       {Object.entries(filters).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={String(value)} />
       ))}

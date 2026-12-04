@@ -322,7 +322,7 @@ Target: about 3–3.5 hours per day, for 30+ hours total.
 | Sat 12/5 | OpenAI pick: prompt, structured JSON output, validation, save requests and recommendations to history. "Pick for me" page, results cards with "why", advanced search panel. ✅ *(done early, on 12/3)* |
 | *Sun 12/6* | *Off* |
 | Mon 12/7 | Watchlist, "not interested" / "seen it", recommendation history page. Schedule nightly TMDB sync with Vercel Cron. ✅ *(done early, on 12/3; cron needs `CRON_SECRET` set in Vercel)* |
-| Tue 12/8 | Group mode: create groups, add members by username, add guests with liked movies, combined candidate query, group LLM prompt and group results UI. |
+| Tue 12/8 | Group mode: create groups, add members by username, add guests with liked movies, combined candidate query, group LLM prompt and group results UI. ✅ *(done early, on 12/3)* |
 | Wed 12/9 | UI polish, loading and error states, mobile layout. Have friends test it; fix bugs, tune scoring weights and prompt. |
 | Thu 12/10 | Final deploy, README with screenshots and setup steps, update log, then submit. |
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PickForm } from "@/components/pick-form";
 import { getCurrentUser } from "@/lib/auth";
+import { getMyGroups } from "@/lib/groups";
 import { getGenres, getMyRatings, getMyServiceIds } from "@/lib/movies";
 
 export default function Home() {
@@ -41,10 +42,11 @@ async function PickOrSignUp() {
     );
   }
 
-  const [services, ratings, genres] = await Promise.all([
+  const [services, ratings, genres, groups] = await Promise.all([
     getMyServiceIds(user.id),
     getMyRatings(user.id),
     getGenres(),
+    getMyGroups(user.id),
   ]);
 
   if (services.length === 0) {
@@ -61,7 +63,7 @@ async function PickOrSignUp() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PickForm genres={genres} />
+      <PickForm genres={genres} groups={groups} />
       {ratings.length < 5 && (
         <p className="text-center text-sm text-zinc-500">
           Tip:{" "}

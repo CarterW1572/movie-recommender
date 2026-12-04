@@ -44,7 +44,10 @@ async function History() {
             className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-4 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-              <span>{describeRequest(entry.prompt, entry.filters) ?? "Pick for me"}</span>
+              <span>
+                {entry.groupName && <span className="font-medium">{entry.groupName} · </span>}
+                {describeRequest(entry.prompt, entry.filters) ?? (entry.groupName ? "Group pick" : "Pick for me")}
+              </span>
               <LocalTime iso={entry.createdAt} className="text-zinc-500" />
             </div>
             <div className="flex gap-3">
